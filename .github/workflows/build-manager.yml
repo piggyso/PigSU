@@ -3,7 +3,6 @@ name: Build Manager
 
 on:
   workflow_dispatch:
-
   push:
     branches: [ "main", "dev", "ci" ]
     paths:
@@ -21,7 +20,6 @@ on:
       - 'userspace/**'
       - 'Cargo.lock'
       - 'Cargo.toml'
-
   pull_request:
     branches: [ "main", "dev" ]
     paths:
@@ -39,7 +37,6 @@ on:
       - 'userspace/**'
       - 'Cargo.lock'
       - 'Cargo.toml'
-
   workflow_call:
 
 jobs:
@@ -58,13 +55,11 @@ jobs:
         id: gen
         run: |
           set -euo pipefail
-
           KEYSTORE_PASSWORD=$(openssl rand -hex 32)
           KEY_PASSWORD=$(openssl rand -hex 32)
 
           echo "keystore_password=$KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
           echo "key_password=$KEY_PASSWORD" >> "$GITHUB_OUTPUT"
-
           keytool -genkeypair \
             -alias piggysu-temp \
             -keyalg RSA -keysize 2048 \
@@ -92,7 +87,6 @@ jobs:
 
           SIZE_DEC=$(stat -c%s piggysu-cert.der)
           SIZE_HEX=$(printf '0x%04x' "$SIZE_DEC")
-
           echo "expected_size=$SIZE_HEX" >> "$GITHUB_OUTPUT"
 
           HASH=$(sha256sum piggysu-cert.der | awk '{print $1}')
@@ -173,7 +167,6 @@ jobs:
           set -euo pipefail
 
           echo "$TEMP_KEYSTORE" | base64 -d > piggysu-temp.jks
-
           {
             echo "KEYSTORE_PASSWORD=$TEMP_KEYSTORE_PASSWORD"
             echo "KEY_ALIAS=piggysu-temp"
@@ -269,7 +262,6 @@ jobs:
           APK=$(find artifacts/manager-gradle -type f -name "*.apk" | head -n 1)
           test -n "$APK"
           cp -f "$APK" manager/app/build/outputs/apk/release/
-
           mkdir -p target/aarch64-linux-android/release
           mkdir -p target/x86_64-linux-android/release
           mkdir -p target/riscv64-linux-android/release
@@ -277,7 +269,6 @@ jobs:
           ARM64_KSUD=$(find artifacts/ksud-aarch64-linux-android -type f -name ksud | head -n 1)
           X86_64_KSUD=$(find artifacts/ksud-x86_64-linux-android -type f -name ksud | head -n 1)
           RISCV64_KSUD=$(find artifacts/ksud-riscv64-linux-android -type f -name ksud | head -n 1)
-
           test -n "$ARM64_KSUD"
           test -n "$X86_64_KSUD"
           test -n "$RISCV64_KSUD"
@@ -295,7 +286,6 @@ jobs:
           set -euo pipefail
 
           echo "$TEMP_KEYSTORE" | base64 -d > piggysu-temp.jks
-
           echo "SIGN_KEYSTORE_FILE=piggysu-temp.jks" >> "$GITHUB_ENV"
           echo "SIGN_KEY_ALIAS=piggysu-temp" >> "$GITHUB_ENV"
           echo "SIGN_KEYSTORE_PASSWORD=$TEMP_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
