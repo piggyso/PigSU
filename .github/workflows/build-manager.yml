@@ -57,6 +57,8 @@ jobs:
       - name: Generate temporary keystore
         id: gen
         run: |
+          set -euo pipefail
+
           KEYSTORE_PASSWORD=$(openssl rand -hex 32)
           KEY_PASSWORD=$(openssl rand -hex 32)
 
@@ -76,11 +78,12 @@ jobs:
           echo "keystore=$(base64 -w 0 piggysu-temp.jks)" >> "$GITHUB_OUTPUT"
 
       - name: Extract certificate hash and size
-        if: github.event_name == 'pull_request'
         id: extract
         env:
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
         run: |
+          set -euo pipefail
+
           keytool -exportcert \
             -alias piggysu-temp \
             -keystore piggysu-temp.jks \
@@ -89,6 +92,7 @@ jobs:
 
           SIZE_DEC=$(stat -c%s piggysu-cert.der)
           SIZE_HEX=$(printf '0x%04x' "$SIZE_DEC")
+
           echo "expected_size=$SIZE_HEX" >> "$GITHUB_OUTPUT"
 
           HASH=$(sha256sum piggysu-cert.der | awk '{print $1}')
@@ -101,8 +105,9 @@ jobs:
     needs: generate-key
     uses: ./.github/workflows/build-lkm.yml
     with:
-      expected_size: ${{ needs.generate-key.outputs.expected_size || '' }}
-      expected_hash: ${{ needs.generate-key.outputs.expected_hash || '' }}
+      package_name: me.weishu.piggysu
+      expected_size: ${{ needs.generate-key.outputs.expected_size }}
+      expected_hash: ${{ needs.generate-key.outputs.expected_hash }}
     secrets: inherit
 
   build-ksuinit:
@@ -165,6 +170,8 @@ jobs:
           TEMP_KEYSTORE_PASSWORD: ${{ needs.generate-key.outputs.keystore_password }}
           TEMP_KEY_PASSWORD: ${{ needs.generate-key.outputs.key_password }}
         run: |
+          set -euo pipefail
+
           echo "$TEMP_KEYSTORE" | base64 -d > piggysu-temp.jks
 
           {
@@ -255,6 +262,8 @@ jobs:
 
       - name: Place manager apk and ksud artifacts
         run: |
+          set -euo pipefail
+
           mkdir -p manager/app/build/outputs/apk/release
 
           APK=$(find artifacts/manager-gradle -type f -name "*.apk" | head -n 1)
@@ -283,6 +292,8 @@ jobs:
           TEMP_KEYSTORE_PASSWORD: ${{ needs.generate-key.outputs.keystore_password }}
           TEMP_KEY_PASSWORD: ${{ needs.generate-key.outputs.key_password }}
         run: |
+          set -euo pipefail
+
           echo "$TEMP_KEYSTORE" | base64 -d > piggysu-temp.jks
 
           echo "SIGN_KEYSTORE_FILE=piggysu-temp.jks" >> "$GITHUB_ENV"
