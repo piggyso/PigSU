@@ -194,9 +194,14 @@ jobs:
       - name: Build with Gradle
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew clean assembleRelease -PIS_PR_BUILD=true
+            ./gradlew clean assembleRelease \
+              -PIS_PR_BUILD=true \
+              -PKSU_PACKAGE_NAME=me.weishu.piggysu \
+              -PKSU_NAME=PiggySU
           else
-            ./gradlew clean assembleRelease
+            ./gradlew clean assembleRelease \
+              -PKSU_PACKAGE_NAME=me.weishu.piggysu \
+              -PKSU_NAME=PiggySU
           fi
 
       - name: Upload build artifact
