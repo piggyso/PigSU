@@ -54,7 +54,7 @@ jobs:
 
         EXTRA_ARGS=""
         if [ -n "$PACKAGE_NAME" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_PACKAGE_NAME=$PACKAGE_NAME"
+          EXTRA_ARGS="$EXTRA_ARGS KSU_MANAGER_PACKAGE=$PACKAGE_NAME"
         fi
         if [ -n "$EXPECTED_SIZE" ]; then
           EXTRA_ARGS="$EXTRA_ARGS KSU_EXPECTED_SIZE=$EXPECTED_SIZE"
